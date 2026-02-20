@@ -1,13 +1,13 @@
 <template>
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    :width="size" 
-    :height="size" 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    stroke-width="2" 
-    stroke-linecap="round" 
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    :width="size"
+    :height="size"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
     stroke-linejoin="round"
     :class="className"
   >
@@ -16,18 +16,15 @@
   </svg>
 </template>
 
-<script>
-export default {
-  name: 'UserIcon',
-  props: {
-    className: {
-      type: String,
-      default: ''
-    },
-    size: {
-      type: [Number, String],
-      default: 24
-    }
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    className?: string
+    size?: number | string
+  }>(),
+  {
+    className: '',
+    size: 24
   }
-}
+)
 </script>

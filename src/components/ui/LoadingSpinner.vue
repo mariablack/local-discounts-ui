@@ -1,34 +1,7 @@
 <template>
-  <div class="loading">
-    <div class="loading-spinner"></div>
+  <div class="flex items-center justify-center py-10">
+    <div class="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900"></div>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'LoadingSpinner'
-}
-</script>
-
-<style scoped>
-.loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px;
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid var(--primary-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-</style>
+<script setup lang="ts"></script>

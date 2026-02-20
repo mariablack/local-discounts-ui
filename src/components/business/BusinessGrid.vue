@@ -1,17 +1,14 @@
 <template>
-  <div>
+  <section class="px-4">
     <LoadingSpinner v-if="loading" />
-    
-    <ErrorMessage 
-      v-else-if="error" 
-      :message="error" 
-    />
-    
-    <div v-else-if="businesses.length === 0" class="no-results">
+
+    <ErrorMessage v-else-if="error" :message="error" />
+
+    <div v-else-if="businesses.length === 0" class="py-10 text-center text-sm text-slate-500">
       No stores found
     </div>
-    
-    <div v-else class="business-grid">
+
+    <div v-else class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       <BusinessCard
         v-for="business in businesses"
         :key="business.id"
@@ -19,50 +16,22 @@
         @click="$emit('business-selected', business)"
       />
     </div>
-  </div>
+  </section>
 </template>
 
-<script>
+<script setup lang="ts">
 import BusinessCard from './BusinessCard.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import ErrorMessage from '../ui/ErrorMessage.vue'
+import type { Business } from '../../types/business'
 
-export default {
-  name: 'BusinessGrid',
-  components: {
-    BusinessCard,
-    LoadingSpinner,
-    ErrorMessage
-  },
-  props: {
-    businesses: {
-      type: Array,
-      default: () => []
-    },
-    loading: {
-      type: Boolean,
-      default: false
-    },
-    error: {
-      type: String,
-      default: ''
-    }
-  },
-  emits: ['business-selected']
-}
+defineProps<{
+  businesses: Business[]
+  loading?: boolean
+  error?: string
+}>()
+
+defineEmits<{
+  (event: 'business-selected', business: Business): void
+}>()
 </script>
-
-<style scoped>
-.business-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 16px;
-}
-
-.no-results {
-  text-align: center;
-  padding: 40px;
-  color: #666;
-}
-</style>

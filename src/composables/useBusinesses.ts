@@ -1,8 +1,9 @@
-import { ref, onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { fetchBusinesses } from '../services/api'
+import type { Business } from '../types/business'
 
 export function useBusinesses() {
-  const businesses = ref([])
+  const businesses = ref<Business[]>([])
   const loading = ref(false)
   const error = ref('')
 

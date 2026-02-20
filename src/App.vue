@@ -1,16 +1,7 @@
 <template>
-  <div id="app">
-    <StoreListView />
-  </div>
+  <RouterView />
 </template>
 
-<script>
-import StoreListView from './components/views/StoreListView.vue'
-
-export default {
-  name: 'App',
-  components: {
-    StoreListView
-  }
-}
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
 </script>

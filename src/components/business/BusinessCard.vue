@@ -1,102 +1,66 @@
 <template>
-  <div class="business-card" @click="handleClick">
-    <img 
-      :src="imageUrl" 
-      :alt="business.name" 
-      class="business-image"
+  <button
+    type="button"
+    class="group w-full overflow-hidden rounded-2xl bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+    @click="handleClick"
+  >
+    <img
+      :src="imageUrl"
+      :alt="business.name"
+      class="h-28 w-full object-cover bg-slate-100"
       @error="handleImageError"
     />
-    <div class="business-info">
-      <div class="business-name">{{ business.name }}</div>
-      <div class="discount-count">{{ discountCount }} active discounts</div>
-      <div class="discount-tag">{{ discountTag }}</div>
+    <div class="space-y-1 p-3">
+      <div class="text-sm font-semibold text-slate-900">
+        {{ business.name }}
+      </div>
+      <div class="text-xs text-slate-500">
+        {{ discountCount }} active discounts
+      </div>
+      <div class="inline-flex rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-rose-600">
+        {{ discountTag }}
+      </div>
     </div>
-  </div>
+  </button>
 </template>
 
-<script>
-export default {
-  name: 'BusinessCard',
-  props: {
-    business: {
-      type: Object,
-      required: true
-    }
-  },
-  emits: ['click'],
-  computed: {
-    imageUrl() {
-      return this.business.imageUrl || 
-             `https://via.placeholder.com/300x200?text=${encodeURIComponent(this.business.name)}`
-    },
-    discountCount() {
-      return this.business.discountCount || 0
-    },
-    discountTag() {
-      if (this.business.maxDiscount) {
-        return `Up to ${this.business.maxDiscount}% OFF`
-      }
-      if (this.business.specialOffer) {
-        return this.business.specialOffer
-      }
-      return 'New Deals'
-    }
-  },
-  methods: {
-    handleClick() {
-      this.$emit('click', this.business)
-    },
-    handleImageError(event) {
-      event.target.src = 'https://via.placeholder.com/300x200?text=Store'
-    }
+<script setup lang="ts">
+import { computed } from 'vue'
+import { FALLBACK_IMAGE } from '../../utils/constants'
+import type { Business } from '../../types/business'
+
+const props = defineProps<{
+  business: Business
+}>()
+
+const emit = defineEmits<{
+  (event: 'click', business: Business): void
+}>()
+
+const imageUrl = computed(() => props.business.imageUrl || FALLBACK_IMAGE)
+
+const discountCount = computed(() => props.business.discountCount ?? 0)
+
+const discountTag = computed(() => {
+  if (props.business.maxDiscount) {
+    return `Up to ${props.business.maxDiscount}% off`
+  }
+
+  if (props.business.specialOffer) {
+    return props.business.specialOffer
+  }
+
+  return 'New deals'
+})
+
+const handleClick = () => {
+  emit('click', props.business)
+}
+
+const handleImageError = (event: Event) => {
+  const target = event.target as HTMLImageElement | null
+  if (target) {
+    target.src = FALLBACK_IMAGE
   }
 }
 </script>
-
-<style scoped>
-.business-card {
-  background-color: var(--card-color);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform 0.2s;
-  cursor: pointer;
-}
-
-.business-card:active {
-  transform: scale(0.98);
-}
-
-.business-image {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  background-color: #eee;
-}
-
-.business-info {
-  padding: 12px;
-}
-
-.business-name {
-  font-weight: bold;
-  margin-bottom: 4px;
-  font-size: 16px;
-}
-
-.discount-count {
-  color: #666;
-  font-size: 14px;
-}
-
-.discount-tag {
-  background-color: #ffebee;
-  color: #f44336;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  display: inline-block;
-  margin-top: 6px;
-}
-</style>

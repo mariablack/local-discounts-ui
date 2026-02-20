@@ -1,28 +1,11 @@
 <template>
-  <div class="error-message">
+  <div class="mx-4 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-center text-sm text-rose-600">
     {{ message }}
   </div>
 </template>
 
-<script>
-export default {
-  name: 'ErrorMessage',
-  props: {
-    message: {
-      type: String,
-      required: true
-    }
-  }
-}
+<script setup lang="ts">
+defineProps<{
+  message: string
+}>()
 </script>
-
-<style scoped>
-.error-message {
-  text-align: center;
-  padding: 20px;
-  color: #f44336;
-  background-color: #ffebee;
-  border-radius: 8px;
-  margin: 16px;
-}
-</style>

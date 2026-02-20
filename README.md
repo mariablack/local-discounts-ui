@@ -5,6 +5,11 @@
 yarn install
 ```
 
+### Environment
+```
+VUE_APP_API_BASE_URL=http://localhost:8080/api/v1
+```
+
 ### Compiles and hot-reloads for development
 ```
 yarn serve

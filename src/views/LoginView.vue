@@ -1,0 +1,108 @@
+<template>
+  <div class="min-h-screen bg-slate-50">
+    <AppHeader title="Welcome Back" />
+
+    <main class="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
+      <div class="rounded-2xl bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Log in</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Access your account and manage your saved deals.
+        </p>
+
+        <form class="mt-6 space-y-4" @submit.prevent="handleSubmit">
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</label>
+            <input
+              v-model.trim="form.email"
+              type="email"
+              autocomplete="email"
+              required
+              class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+              placeholder="john@example.com"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">Password</label>
+            <input
+              v-model.trim="form.password"
+              type="password"
+              autocomplete="current-password"
+              required
+              class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+              placeholder="securePassword123"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-slate-800"
+            :disabled="loading"
+          >
+            {{ loading ? 'Signing in...' : 'Log in' }}
+          </button>
+        </form>
+
+        <p v-if="errorMessage" class="mt-4 text-sm text-rose-600">
+          {{ errorMessage }}
+        </p>
+        <p v-else-if="successMessage" class="mt-4 text-sm text-emerald-600">
+          {{ successMessage }}
+        </p>
+      </div>
+
+      <div class="text-center text-sm text-slate-500">
+        New here?
+        <RouterLink class="font-semibold text-slate-900" to="/signup">Create an account</RouterLink>
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+import { useRouter, RouterLink } from 'vue-router'
+import AppHeader from '../components/layout/AppHeader.vue'
+import { login } from '../services/auth'
+import { setAuth } from '../composables/useAuth'
+import type { LoginPayload } from '../types/auth'
+
+const router = useRouter()
+
+const form = reactive<LoginPayload>({
+  email: 'john@example.com',
+  password: 'securePassword123'
+})
+
+const loading = ref(false)
+const errorMessage = ref('')
+const successMessage = ref('')
+
+const handleSubmit = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  const response = await login(form)
+
+  loading.value = false
+
+  if (response.success) {
+    if (response.token) {
+      setAuth({
+        token: response.token,
+        tokenType: response.tokenType,
+        expiresIn: response.expiresIn
+      })
+    }
+
+    successMessage.value = response.message
+    setTimeout(() => {
+      router.push('/')
+    }, 300)
+    return
+  }
+
+  errorMessage.value = response.message || 'Login failed. Please try again.'
+}
+</script>

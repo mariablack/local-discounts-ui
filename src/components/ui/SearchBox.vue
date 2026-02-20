@@ -1,60 +1,38 @@
 <template>
-  <div class="search-container">
-    <input 
-      type="text" 
-      class="search-box" 
-      :placeholder="placeholder"
-      :value="modelValue"
-      @input="handleInput"
-    />
+  <div class="px-4">
+    <label class="relative block">
+      <span class="sr-only">Search stores</span>
+      <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" :size="20" />
+      <input
+        type="text"
+        class="w-full rounded-full border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+        :placeholder="placeholder"
+        :value="modelValue"
+        @input="handleInput"
+      />
+    </label>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'SearchBox',
-  props: {
-    modelValue: {
-      type: String,
-      default: ''
-    },
-    placeholder: {
-      type: String,
-      default: 'Search...'
-    }
-  },
-  emits: ['update:modelValue'],
-  methods: {
-    handleInput(event) {
-      this.$emit('update:modelValue', event.target.value)
-    }
+<script setup lang="ts">
+import SearchIcon from '../icons/SearchIcon.vue'
+
+withDefaults(
+  defineProps<{
+    modelValue: string
+    placeholder?: string
+  }>(),
+  {
+    placeholder: 'Search...'
   }
+)
+
+const emit = defineEmits<{
+  (event: 'update:modelValue', value: string): void
+}>()
+
+const handleInput = (event: Event) => {
+  const target = event.target as HTMLInputElement | null
+  emit('update:modelValue', target?.value ?? '')
 }
 </script>
-
-<style scoped>
-.search-container {
-  padding: 16px;
-  background-color: white;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-}
-
-.search-box {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #ddd;
-  border-radius: 24px;
-  font-size: 16px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 12px center;
-  background-size: 20px;
-  padding-left: 44px;
-  outline: none;
-}
-
-.search-box:focus {
-  border-color: var(--primary-color);
-}
-</style>
