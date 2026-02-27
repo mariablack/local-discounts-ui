@@ -17,9 +17,13 @@
               type="text"
               autocomplete="username"
               required
+              @blur="touched.username = true"
               class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               placeholder="myuser"
             />
+            <p v-if="touched.username && !form.username.trim()" class="text-xs text-rose-600">
+              Username is required.
+            </p>
           </div>
 
           <div class="space-y-2">
@@ -29,9 +33,13 @@
               type="email"
               autocomplete="email"
               required
+              @blur="touched.email = true"
               class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               placeholder="mail@home.com"
             />
+            <p v-if="touched.email && !form.email.trim()" class="text-xs text-rose-600">
+              Email is required.
+            </p>
           </div>
 
           <div class="space-y-2">
@@ -41,15 +49,24 @@
               type="password"
               autocomplete="new-password"
               required
+              @blur="touched.password = true"
               class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               placeholder="mypass"
             />
+            <p v-if="touched.password && !form.password.trim()" class="text-xs text-rose-600">
+              Password is required.
+            </p>
           </div>
 
           <button
             type="submit"
-            class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-slate-800"
-            :disabled="loading"
+            class="w-full rounded-xl px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition"
+            :class="
+              loading || !isFormValid
+                ? 'cursor-not-allowed bg-slate-400'
+                : 'bg-slate-900 hover:bg-slate-800'
+            "
+            :disabled="loading || !isFormValid"
           >
             {{ loading ? 'Creating...' : 'Create account' }}
           </button>
@@ -72,25 +89,42 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
+import { computed, reactive, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppHeader from '../components/layout/AppHeader.vue'
 import { signup } from '../services/auth'
 import type { SignupPayload } from '../types/auth'
 
-const router = useRouter()
-
 const form = reactive<SignupPayload>({
-  username: 'myuser',
-  email: 'mail@home.com',
-  password: 'mypass'
+  username: '',
+  email: '',
+  password: ''
 })
 
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+const isFormValid = computed(
+  () =>
+    form.username.trim().length > 0 &&
+    form.email.trim().length > 0 &&
+    form.password.trim().length > 0
+)
+const touched = reactive({
+  username: false,
+  email: false,
+  password: false
+})
 
 const handleSubmit = async () => {
+  touched.username = true
+  touched.email = true
+  touched.password = true
+
+  if (!isFormValid.value) {
+    return
+  }
+
   loading.value = true
   errorMessage.value = ''
   successMessage.value = ''
@@ -100,10 +134,7 @@ const handleSubmit = async () => {
   loading.value = false
 
   if (response.success) {
-    successMessage.value = response.message
-    setTimeout(() => {
-      router.push('/')
-    }, 300)
+    successMessage.value = 'Please check you email and verify your main address'
     return
   }
 

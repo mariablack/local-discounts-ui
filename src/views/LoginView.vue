@@ -17,9 +17,13 @@
               type="email"
               autocomplete="email"
               required
+              @blur="touched.email = true"
               class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               placeholder="john@example.com"
             />
+            <p v-if="touched.email && !form.email.trim()" class="text-xs text-rose-600">
+              Email is required.
+            </p>
           </div>
 
           <div class="space-y-2">
@@ -29,15 +33,34 @@
               type="password"
               autocomplete="current-password"
               required
+              @blur="touched.password = true"
               class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               placeholder="securePassword123"
             />
+            <p v-if="touched.password && !form.password.trim()" class="text-xs text-rose-600">
+              Password is required.
+            </p>
+            <div class="text-right text-xs">
+              <button
+                type="button"
+                class="font-semibold text-slate-900"
+                :disabled="forgotLoading"
+                @click="handleForgotPassword"
+              >
+                {{ forgotLoading ? 'Sending...' : 'Forgot password?' }}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-slate-800"
-            :disabled="loading"
+            class="w-full rounded-xl px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition"
+            :class="
+              loading || !isFormValid
+                ? 'cursor-not-allowed bg-slate-400'
+                : 'bg-slate-900 hover:bg-slate-800'
+            "
+            :disabled="loading || !isFormValid"
           >
             {{ loading ? 'Signing in...' : 'Log in' }}
           </button>
@@ -45,6 +68,9 @@
 
         <p v-if="errorMessage" class="mt-4 text-sm text-rose-600">
           {{ errorMessage }}
+        </p>
+        <p v-else-if="forgotMessage" class="mt-4 text-sm text-emerald-600">
+          {{ forgotMessage }}
         </p>
         <p v-else-if="successMessage" class="mt-4 text-sm text-emerald-600">
           {{ successMessage }}
@@ -60,28 +86,48 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
+import { computed, reactive, ref } from 'vue'
+import { useRouter, useRoute, RouterLink } from 'vue-router'
 import AppHeader from '../components/layout/AppHeader.vue'
-import { login } from '../services/auth'
+import { login, forgotPassword } from '../services/auth'
 import { setAuth } from '../composables/useAuth'
 import type { LoginPayload } from '../types/auth'
 
 const router = useRouter()
+const route = useRoute()
 
 const form = reactive<LoginPayload>({
-  email: 'john@example.com',
-  password: 'securePassword123'
+  email: '',
+  password: ''
 })
 
 const loading = ref(false)
+const forgotLoading = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
+const successMessage = ref(
+  typeof route.query.message === 'string' ? route.query.message : ''
+)
+const forgotMessage = ref('')
+const isFormValid = computed(
+  () => form.email.trim().length > 0 && form.password.trim().length > 0
+)
+const touched = reactive({
+  email: false,
+  password: false
+})
 
 const handleSubmit = async () => {
+  touched.email = true
+  touched.password = true
+
+  if (!isFormValid.value) {
+    return
+  }
+
   loading.value = true
   errorMessage.value = ''
   successMessage.value = ''
+  forgotMessage.value = ''
 
   const response = await login(form)
 
@@ -104,5 +150,31 @@ const handleSubmit = async () => {
   }
 
   errorMessage.value = response.message || 'Login failed. Please try again.'
+}
+
+const handleForgotPassword = async () => {
+  touched.email = true
+
+  if (!form.email.trim()) {
+    errorMessage.value = 'Please enter your email to reset your password.'
+    return
+  }
+
+  forgotLoading.value = true
+  errorMessage.value = ''
+  forgotMessage.value = ''
+  successMessage.value = ''
+
+  const response = await forgotPassword(form.email.trim())
+
+  forgotLoading.value = false
+
+  if (response.success) {
+    forgotMessage.value =
+      response.message || 'Reset link sent. Check your email.'
+    return
+  }
+
+  errorMessage.value = response.message || 'Request failed. Please try again.'
 }
 </script>
