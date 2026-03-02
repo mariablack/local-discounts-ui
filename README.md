@@ -1,29 +1,52 @@
 # local-discounts-ui
 
-## Project setup
-```
+Vue 3 UI for browsing local discounts and managing authentication flows.
+
+## Requirements
+
+- Node.js 18+ recommended
+- Yarn 1.x
+- Git (to clone the repo)
+- Docker (to build/run the backend)
+
+## Install and run locally
+
+```bash
+git clone https://github.com/mariablack/local-discounts-ui
+cd local-discounts-ui
 yarn install
 ```
 
-### Environment
-```
-VUE_APP_API_BASE_URL=http://localhost:8080/api/v1
-```
+To set up the backend, you also need to build and run it with Docker.
 
-### Compiles and hot-reloads for development
-```
+### Run the dev server
+
+```bash
 yarn serve
 ```
 
-### Compiles and minifies for production
-```
+### Build for production
+
+```bash
 yarn build
 ```
 
-### Lints and fixes files
-```
+### Run lint
+
+```bash
 yarn lint
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+## Development
+
+Starts the dev server on port `3000` (see `vue.config.js`).
+
+## Routing
+
+- `/` store list
+- `/saved` saved items
+- `/profile` profile
+- `/signup` sign up
+- `/login` log in
+- `/verify-email?token=...` email verification
+- `/reset-password?token=...` reset password
