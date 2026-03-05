@@ -1,47 +1,62 @@
 import { computed, ref } from 'vue'
+import { refreshToken } from '../services/auth'
 
-const hasWindow = typeof window !== 'undefined'
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000
 
-const readStorage = (key: string) => (hasWindow ? window.localStorage.getItem(key) : null)
+const token = ref<string | null>(null)
+const tokenType = ref<string | null>(null)
+const expiresIn = ref<number | null>(null)
+let refreshIntervalId: ReturnType<typeof setInterval> | null = null
+let refreshInFlight = false
 
-const token = ref<string | null>(readStorage('auth_token'))
-const tokenType = ref<string | null>(readStorage('auth_token_type'))
-const parseExpiresIn = () => {
-  const raw = readStorage('auth_expires_in')
-  if (!raw) return null
-  const parsed = Number(raw)
-  return Number.isFinite(parsed) ? parsed : null
+const stopRefreshScheduler = () => {
+  if (!refreshIntervalId) return
+  clearInterval(refreshIntervalId)
+  refreshIntervalId = null
 }
 
-const expiresIn = ref<number | null>(parseExpiresIn())
+const runRefreshToken = async () => {
+  if (!token.value || refreshInFlight) return
 
-const persistValue = (key: string, value: string | null) => {
-  if (!hasWindow) return
-  if (value) {
-    window.localStorage.setItem(key, value)
-  } else {
-    window.localStorage.removeItem(key)
+  refreshInFlight = true
+  const response = await refreshToken(token.value)
+  refreshInFlight = false
+
+  if (!response.success) {
+    clearAuth()
+    return
   }
+
+  if (response.token) {
+    token.value = response.token
+  }
+  if (response.tokenType) {
+    tokenType.value = response.tokenType
+  }
+  if (typeof response.expiresIn === 'number') {
+    expiresIn.value = response.expiresIn
+  }
+}
+
+const startRefreshScheduler = () => {
+  stopRefreshScheduler()
+  refreshIntervalId = setInterval(() => {
+    void runRefreshToken()
+  }, REFRESH_INTERVAL_MS)
 }
 
 export const setAuth = (payload: { token: string; tokenType?: string; expiresIn?: number }) => {
   token.value = payload.token
   tokenType.value = payload.tokenType ?? 'Bearer'
   expiresIn.value = payload.expiresIn ?? null
-
-  persistValue('auth_token', token.value)
-  persistValue('auth_token_type', tokenType.value)
-  persistValue('auth_expires_in', expiresIn.value ? String(expiresIn.value) : null)
+  startRefreshScheduler()
 }
 
 export const clearAuth = () => {
+  stopRefreshScheduler()
   token.value = null
   tokenType.value = null
   expiresIn.value = null
-
-  persistValue('auth_token', null)
-  persistValue('auth_token_type', null)
-  persistValue('auth_expires_in', null)
 }
 
 export const getAuthorizationHeader = () => {

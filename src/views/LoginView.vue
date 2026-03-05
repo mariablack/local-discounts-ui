@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter, useRoute, RouterLink } from 'vue-router'
 import AppHeader from '../components/layout/AppHeader.vue'
 import { login, forgotPassword } from '../services/auth'
@@ -115,6 +115,14 @@ const touched = reactive({
   email: false,
   password: false
 })
+
+watch(
+  () => route.query.message,
+  (message) => {
+    successMessage.value = typeof message === 'string' ? message : ''
+  },
+  { immediate: true }
+)
 
 const handleSubmit = async () => {
   touched.email = true
