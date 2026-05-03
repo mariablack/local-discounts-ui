@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  process.env.VUE_APP_API_BASE_URL || 'http://localhost:8080/api/v1'
+  process.env.VUE_APP_API_BASE_URL || 'http://localhost:8085/api/v1'
 
 export const FALLBACK_IMAGE =
   'https://via.placeholder.com/300x200?text=Store'

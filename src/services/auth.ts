@@ -5,24 +5,23 @@ import type {
   SignupPayload,
 } from "../types/auth";
 
-const SIGNUP_URL = "http://kitrofresh.localhost:8080/api/auth/signup";
-const LOGIN_URL = "http://kitrofresh.localhost:8080/api/auth/login";
-const VERIFY_EMAIL_URL = "http://kitrofresh.localhost:8080/api/auth/verify-email";
+const SIGNUP_URL = "http://localhost:8085/api/auth/signup";
+const LOGIN_URL = "http://localhost:8085/api/auth/login";
+const VERIFY_EMAIL_URL = "http://localhost:8085/api/auth/verify-email";
 const RESEND_VERIFICATION_URL =
-  "http://kitrofresh.localhost:8080/api/auth/resend-verification";
+  "http://localhost:8085/api/auth/resend-verification";
 const FORGOT_PASSWORD_URL =
-  "http://kitrofresh.localhost:8080/api/auth/forgot-password";
+  "http://localhost:8085/api/auth/forgot-password";
 const RESET_PASSWORD_URL =
-  "http://kitrofresh.localhost:8080/api/auth/reset-password";
+  "http://localhost:8085/api/auth/reset-password";
 const REFRESH_TOKEN_URL =
-  "http://kitrofresh.localhost:8085/api/auth/refresh-token";
+  "http://localhost:8085/api/auth/refresh-token";
 
 const postJson = async <T>(url: string, payload: unknown): Promise<T> => {
   const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Tenant-ID": "1",
     },
     credentials: "include",
     body: JSON.stringify(payload),

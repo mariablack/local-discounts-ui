@@ -34,7 +34,7 @@ const fetchJson = async <T>(url: string): Promise<T> => {
 }
 
 export const fetchCategories = async (): Promise<Category[]> =>
-  fetchJson<Category[]>(`http://kitrofresh.localhost:8080/api/v1/category`)
+  fetchJson<Category[]>(`localhost:8085/api/v1/category`)
 
 export const fetchBusinesses = async (): Promise<Business[]> =>
   fetchJson<Business[]>(`${API_BASE_URL}/business`)
