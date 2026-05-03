@@ -6,6 +6,9 @@ import SignupView from '../views/SignupView.vue'
 import LoginView from '../views/LoginView.vue'
 import VerifyEmailView from '../views/VerifyEmailView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
+import CustomerHomeView from '../views/CustomerHomeView.vue'
+import BusinessDashboardView from '../views/BusinessDashboardView.vue'
+import { useAuth } from '../composables/useAuth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -14,6 +17,18 @@ const router = createRouter({
       path: '/',
       name: 'StoreList',
       component: StoreListView
+    },
+    {
+      path: '/home',
+      name: 'CustomerHome',
+      component: CustomerHomeView,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/dashboard',
+      name: 'BusinessDashboard',
+      component: BusinessDashboardView,
+      meta: { requiresAuth: true }
     },
     {
       path: '/saved',
@@ -46,6 +61,12 @@ const router = createRouter({
       component: ResetPasswordView
     }
   ]
+})
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !useAuth().isAuthenticated.value) {
+    return { name: 'Login', query: { redirect: to.fullPath } }
+  }
 })
 
 export default router

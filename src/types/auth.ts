@@ -14,8 +14,20 @@ export interface AuthResponse {
   success: boolean
 }
 
+export interface Role {
+  id: number
+  name: string
+  authority: string
+}
+
+export type UserType = 'CUSTOMER' | 'BUSINESS' | 'GLOBAL_USER'
+
 export interface LoginResponse extends AuthResponse {
   token?: string
   tokenType?: string
   expiresIn?: number
+  roles?: Role[]
+  userType?: UserType
+  tenantId?: number | null
+  stores?: unknown
 }

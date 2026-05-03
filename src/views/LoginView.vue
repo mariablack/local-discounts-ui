@@ -146,13 +146,16 @@ const handleSubmit = async () => {
       setAuth({
         token: response.token,
         tokenType: response.tokenType,
-        expiresIn: response.expiresIn
+        expiresIn: response.expiresIn,
+        userType: response.userType,
+        tenantId: response.tenantId ?? null
       })
     }
 
     successMessage.value = response.message
     setTimeout(() => {
-      router.push('/')
+      const destination = response.userType === 'BUSINESS' ? '/dashboard' : '/home'
+      router.push(destination)
     }, 300)
     return
   }

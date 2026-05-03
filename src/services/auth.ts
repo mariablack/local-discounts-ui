@@ -4,18 +4,17 @@ import type {
   LoginResponse,
   SignupPayload,
 } from "../types/auth";
+import { API_BASE_URL } from "../utils/constants";
 
-const SIGNUP_URL = "http://localhost:8085/api/auth/signup";
-const LOGIN_URL = "http://localhost:8085/api/auth/login";
-const VERIFY_EMAIL_URL = "http://localhost:8085/api/auth/verify-email";
-const RESEND_VERIFICATION_URL =
-  "http://localhost:8085/api/auth/resend-verification";
-const FORGOT_PASSWORD_URL =
-  "http://localhost:8085/api/auth/forgot-password";
-const RESET_PASSWORD_URL =
-  "http://localhost:8085/api/auth/reset-password";
-const REFRESH_TOKEN_URL =
-  "http://localhost:8085/api/auth/refresh-token";
+const AUTH_BASE = `${API_BASE_URL}/auth`;
+
+const SIGNUP_URL = `${AUTH_BASE}/signup`;
+const LOGIN_URL = `${AUTH_BASE}/login`;
+const VERIFY_EMAIL_URL = `${AUTH_BASE}/verify-email`;
+const RESEND_VERIFICATION_URL = `${AUTH_BASE}/resend-verification`;
+const FORGOT_PASSWORD_URL = `${AUTH_BASE}/forgot-password`;
+const RESET_PASSWORD_URL = `${AUTH_BASE}/reset-password`;
+const REFRESH_TOKEN_URL = `${AUTH_BASE}/refresh-token`;
 
 const postJson = async <T>(url: string, payload: unknown): Promise<T> => {
   const response = await fetch(url, {
