@@ -3,6 +3,21 @@
     <AppHeader title="Business Dashboard" />
 
     <main class="mx-auto max-w-3xl space-y-6 px-4 py-10">
+      <!-- Active store banner -->
+      <div v-if="activeStore" class="flex items-center justify-between rounded-2xl bg-white px-6 py-4 shadow-sm">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Active store</p>
+          <p class="mt-0.5 text-base font-semibold text-slate-900">{{ activeStore.name }}</p>
+        </div>
+        <RouterLink
+          v-if="stores && stores.length > 1"
+          to="/select-store"
+          class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+        >
+          Switch store
+        </RouterLink>
+      </div>
+
       <!-- Stats -->
       <div class="grid grid-cols-3 gap-4">
         <div class="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-sm">
@@ -202,12 +217,17 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppHeader from '../components/layout/AppHeader.vue'
 import { useAuth } from '../composables/useAuth'
 import { createStore } from '../services/api'
 import type { CreateStorePayload } from '../types/business'
 
-const { tenantId, stores } = useAuth()
+const { tenantId, storeId, stores } = useAuth()
+
+const activeStore = computed(() =>
+  stores.value?.find((s) => s.id === storeId.value) ?? null,
+)
 
 const showForm = ref(false)
 const loading = ref(false)
