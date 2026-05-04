@@ -22,6 +22,11 @@ export interface Role {
 
 export type UserType = 'CUSTOMER' | 'BUSINESS' | 'GLOBAL_USER'
 
+export interface Store {
+  id: number
+  name: string
+}
+
 export interface LoginResponse extends AuthResponse {
   token?: string
   tokenType?: string
@@ -29,5 +34,19 @@ export interface LoginResponse extends AuthResponse {
   roles?: Role[]
   userType?: UserType
   tenantId?: number | null
-  stores?: unknown
+  stores?: Store[] | null
+}
+
+export interface TenantRegisterPayload {
+  businessName: string
+  ownerEmail: string
+  subdomain: string
+  ownerUsername: string
+  password: string
+}
+
+export interface TenantRegisterResponse extends AuthResponse {
+  tenantId?: number
+  subdomain?: string
+  verificationEmailSent?: string
 }

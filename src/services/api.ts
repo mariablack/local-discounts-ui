@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '../utils/constants'
 import { getAuthorizationHeader } from '../composables/useAuth'
-import type { Business, Category, Id } from '../types/business'
+import type { Business, Category, CreateStorePayload, CreateStoreResponse, Id } from '../types/business'
 
 class ApiError extends Error {
   status: number
@@ -41,3 +41,32 @@ export const fetchBusinesses = async (): Promise<Business[]> =>
 
 export const fetchBusinessById = async (id: Id): Promise<Business> =>
   fetchJson<Business>(`${API_BASE_URL}/business/${id}`)
+
+export const createStore = async (
+  tenantId: number,
+  payload: CreateStorePayload,
+): Promise<CreateStoreResponse> => {
+  const authHeader = getAuthorizationHeader()
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  }
+  if (authHeader) headers.Authorization = authHeader
+
+  const response = await fetch(`${API_BASE_URL}/${tenantId}/business`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+  })
+
+  const contentType = response.headers.get('content-type') ?? ''
+  const data = contentType.includes('application/json') ? await response.json() : null
+
+  if (!response.ok) {
+    const message =
+      (data && typeof data === 'object' && 'message' in data && data.message) ||
+      `Request failed with status ${response.status}`
+    return { message, success: false }
+  }
+
+  return { message: 'Store created.', success: true, ...(data ?? {}) }
+}

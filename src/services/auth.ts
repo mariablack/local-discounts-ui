@@ -3,6 +3,8 @@ import type {
   LoginPayload,
   LoginResponse,
   SignupPayload,
+  TenantRegisterPayload,
+  TenantRegisterResponse,
 } from "../types/auth";
 import { API_BASE_URL } from "../utils/constants";
 
@@ -46,6 +48,13 @@ const postJson = async <T>(url: string, payload: unknown): Promise<T> => {
 
 export const signup = async (payload: SignupPayload): Promise<AuthResponse> =>
   postJson<AuthResponse>(SIGNUP_URL, payload);
+
+const TENANT_REGISTER_URL = `${API_BASE_URL}/tenants/register`;
+
+export const registerTenant = async (
+  payload: TenantRegisterPayload
+): Promise<TenantRegisterResponse> =>
+  postJson<TenantRegisterResponse>(TENANT_REGISTER_URL, payload);
 
 export const login = async (payload: LoginPayload): Promise<LoginResponse> =>
   postJson<LoginResponse>(LOGIN_URL, payload);

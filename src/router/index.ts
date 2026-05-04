@@ -8,6 +8,8 @@ import VerifyEmailView from '../views/VerifyEmailView.vue'
 import ResetPasswordView from '../views/ResetPasswordView.vue'
 import CustomerHomeView from '../views/CustomerHomeView.vue'
 import BusinessDashboardView from '../views/BusinessDashboardView.vue'
+import SelectStoreView from '../views/SelectStoreView.vue'
+import BusinessRegisterView from '../views/BusinessRegisterView.vue'
 import { useAuth } from '../composables/useAuth'
 
 const router = createRouter({
@@ -28,6 +30,12 @@ const router = createRouter({
       path: '/dashboard',
       name: 'BusinessDashboard',
       component: BusinessDashboardView,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/select-store',
+      name: 'SelectStore',
+      component: SelectStoreView,
       meta: { requiresAuth: true }
     },
     {
@@ -59,6 +67,11 @@ const router = createRouter({
       path: '/reset-password',
       name: 'ResetPassword',
       component: ResetPasswordView
+    },
+    {
+      path: '/business/register',
+      name: 'BusinessRegister',
+      component: BusinessRegisterView
     }
   ]
 })

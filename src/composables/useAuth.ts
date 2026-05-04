@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { refreshToken } from '../services/auth'
-import type { UserType } from '../types/auth'
+import type { Store, UserType } from '../types/auth'
 
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000
 const STORAGE_KEY = 'auth'
@@ -11,6 +11,8 @@ interface StoredAuth {
   expiresIn: number | null
   userType: UserType | null
   tenantId: number | null
+  storeId: number | null
+  stores: Store[] | null
 }
 
 const loadFromStorage = (): StoredAuth | null => {
@@ -37,6 +39,8 @@ const tokenType = ref<string>(stored?.tokenType ?? 'Bearer')
 const expiresIn = ref<number | null>(stored?.expiresIn ?? null)
 const userType = ref<UserType | null>(stored?.userType ?? null)
 const tenantId = ref<number | null>(stored?.tenantId ?? null)
+const storeId = ref<number | null>(stored?.storeId ?? null)
+const stores = ref<Store[] | null>(stored?.stores ?? null)
 
 let refreshIntervalId: ReturnType<typeof setInterval> | null = null
 let refreshInFlight = false
@@ -45,6 +49,18 @@ const stopRefreshScheduler = () => {
   if (!refreshIntervalId) return
   clearInterval(refreshIntervalId)
   refreshIntervalId = null
+}
+
+const persist = () => {
+  saveToStorage({
+    token: token.value!,
+    tokenType: tokenType.value,
+    expiresIn: expiresIn.value,
+    userType: userType.value,
+    tenantId: tenantId.value,
+    storeId: storeId.value,
+    stores: stores.value,
+  })
 }
 
 const runRefreshToken = async () => {
@@ -63,13 +79,7 @@ const runRefreshToken = async () => {
   if (response.tokenType) tokenType.value = response.tokenType
   if (typeof response.expiresIn === 'number') expiresIn.value = response.expiresIn
 
-  saveToStorage({
-    token: token.value!,
-    tokenType: tokenType.value,
-    expiresIn: expiresIn.value,
-    userType: userType.value,
-    tenantId: tenantId.value,
-  })
+  persist()
 }
 
 const startRefreshScheduler = () => {
@@ -85,22 +95,24 @@ export const setAuth = (payload: {
   expiresIn?: number
   userType?: UserType
   tenantId?: number | null
+  storeId?: number | null
+  stores?: Store[] | null
 }) => {
   token.value = payload.token
   tokenType.value = payload.tokenType ?? 'Bearer'
   expiresIn.value = payload.expiresIn ?? null
   userType.value = payload.userType ?? null
   tenantId.value = payload.tenantId ?? null
+  storeId.value = payload.storeId ?? null
+  stores.value = payload.stores ?? null
 
-  saveToStorage({
-    token: token.value,
-    tokenType: tokenType.value,
-    expiresIn: expiresIn.value,
-    userType: userType.value,
-    tenantId: tenantId.value,
-  })
-
+  persist()
   startRefreshScheduler()
+}
+
+export const setActiveStore = (id: number) => {
+  storeId.value = id
+  persist()
 }
 
 export const clearAuth = () => {
@@ -110,6 +122,8 @@ export const clearAuth = () => {
   expiresIn.value = null
   userType.value = null
   tenantId.value = null
+  storeId.value = null
+  stores.value = null
   removeFromStorage()
 }
 
@@ -118,7 +132,6 @@ export const getAuthorizationHeader = () => {
   return `${tokenType.value} ${token.value}`
 }
 
-// Resume refresh scheduler if we hydrated a token from storage
 if (token.value) {
   startRefreshScheduler()
 }
@@ -129,7 +142,10 @@ export const useAuth = () => ({
   expiresIn,
   userType,
   tenantId,
+  storeId,
+  stores,
   isAuthenticated: computed(() => Boolean(token.value)),
   setAuth,
+  setActiveStore,
   clearAuth,
 })

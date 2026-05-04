@@ -16,3 +16,22 @@ export interface Business {
   maxDiscount?: number
   specialOffer?: string
 }
+
+export interface CreateStorePayload {
+  name: string
+  description: string
+  phoneNumber: string
+  address: string
+  postalcode: string
+  country: string
+  city: string
+  lat: number | null
+  lng: number | null
+  businessCategoryIds: number[]
+}
+
+export interface CreateStoreResponse {
+  message: string
+  success: boolean
+  id?: Id
+}

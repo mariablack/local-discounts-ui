@@ -143,19 +143,29 @@ const handleSubmit = async () => {
 
   if (response.success) {
     if (response.token) {
+      const stores = response.stores ?? null
+      const autoStoreId = stores?.length === 1 ? stores[0].id : null
+
       setAuth({
         token: response.token,
         tokenType: response.tokenType,
         expiresIn: response.expiresIn,
         userType: response.userType,
-        tenantId: response.tenantId ?? null
+        tenantId: response.tenantId ?? null,
+        storeId: autoStoreId,
+        stores,
       })
     }
 
     successMessage.value = response.message
     setTimeout(() => {
-      const destination = response.userType === 'BUSINESS' ? '/dashboard' : '/home'
-      router.push(destination)
+      if (response.userType === 'BUSINESS') {
+        const stores = response.stores ?? null
+        const destination = stores && stores.length > 1 ? '/select-store' : '/dashboard'
+        router.push(destination)
+      } else {
+        router.push('/home')
+      }
     }, 300)
     return
   }
