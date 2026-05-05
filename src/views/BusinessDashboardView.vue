@@ -206,6 +206,81 @@
         </ul>
       </div>
 
+      <!-- Invite employee -->
+      <div class="rounded-2xl bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-700">Invite employee</h3>
+          <button
+            v-if="!showInviteForm"
+            class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+            @click="showInviteForm = true"
+          >
+            Send invite
+          </button>
+        </div>
+
+        <form v-if="showInviteForm" class="mt-5 space-y-4" @submit.prevent="handleSendInvitation">
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</label>
+            <input
+              v-model.trim="inviteForm.recipientEmail"
+              type="email"
+              required
+              class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+              placeholder="employee@example.com"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">Role</label>
+              <select
+                v-model="inviteForm.roleToAssign"
+                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+              >
+                <option value="ROLE_BUSINESS_USER">Employee</option>
+                <option value="ROLE_BUSINESS_OWNER">Manager</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">Store</label>
+              <select
+                v-model.number="inviteForm.storeId"
+                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+              >
+                <option v-for="store in stores" :key="store.id" :value="store.id">{{ store.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <p v-if="inviteError" class="text-sm text-rose-600">{{ inviteError }}</p>
+          <p v-if="inviteSuccess" class="text-sm font-semibold text-emerald-700">{{ inviteSuccess }}</p>
+
+          <div class="flex gap-3 pt-1">
+            <button
+              type="submit"
+              class="rounded-xl px-5 py-2.5 text-sm font-semibold uppercase tracking-wide text-white transition"
+              :class="inviteLoading || !inviteForm.recipientEmail ? 'cursor-not-allowed bg-slate-400' : 'bg-slate-900 hover:bg-slate-800'"
+              :disabled="inviteLoading || !inviteForm.recipientEmail"
+            >
+              {{ inviteLoading ? 'Sending...' : 'Send invitation' }}
+            </button>
+            <button
+              type="button"
+              class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+              @click="cancelInviteForm"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <p v-if="!showInviteForm" class="mt-2 text-sm text-slate-400">
+          Send an invitation link to a new employee or manager.
+        </p>
+      </div>
+
       <!-- Recent activity -->
       <div class="rounded-2xl bg-white p-6 shadow-sm">
         <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-700">Recent activity</h3>
@@ -220,8 +295,8 @@ import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppHeader from '../components/layout/AppHeader.vue'
 import { useAuth } from '../composables/useAuth'
-import { createStore } from '../services/api'
-import type { CreateStorePayload } from '../types/business'
+import { createStore, sendInvitation } from '../services/api'
+import type { CreateStorePayload, InvitationType, SendInvitationPayload } from '../types/business'
 
 const { tenantId, storeId, stores } = useAuth()
 
@@ -266,6 +341,49 @@ const cancelForm = () => {
   errorMessage.value = ''
   Object.assign(form, blankForm())
   Object.keys(touched).forEach((k) => ((touched as Record<string, boolean>)[k] = false))
+}
+
+// Invite employee
+const showInviteForm = ref(false)
+const inviteLoading = ref(false)
+const inviteError = ref('')
+const inviteSuccess = ref('')
+
+const blankInviteForm = (): SendInvitationPayload => ({
+  recipientEmail: '',
+  roleToAssign: 'ROLE_BUSINESS_USER' as InvitationType,
+  storeId: storeId.value ?? 0,
+  recipientType: 'BUSINESS_USER',
+  maxUsers: 1
+})
+
+const inviteForm = reactive<SendInvitationPayload>(blankInviteForm())
+
+const cancelInviteForm = () => {
+  showInviteForm.value = false
+  inviteError.value = ''
+  inviteSuccess.value = ''
+  Object.assign(inviteForm, blankInviteForm())
+}
+
+const handleSendInvitation = async () => {
+  if (!tenantId.value || !inviteForm.recipientEmail || !inviteForm.storeId) return
+
+  inviteLoading.value = true
+  inviteError.value = ''
+  inviteSuccess.value = ''
+
+  const response = await sendInvitation(tenantId.value, { ...inviteForm })
+
+  inviteLoading.value = false
+
+  if (response.success) {
+    inviteSuccess.value = 'Invitation sent successfully!'
+    Object.assign(inviteForm, blankInviteForm())
+    return
+  }
+
+  inviteError.value = response.message || 'Failed to send invitation. Please try again.'
 }
 
 const handleCreateStore = async () => {

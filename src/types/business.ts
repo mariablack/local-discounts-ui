@@ -35,3 +35,18 @@ export interface CreateStoreResponse {
   success: boolean
   id?: Id
 }
+
+export type InvitationType = 'ROLE_BUSINESS_USER' | 'ROLE_BUSINESS_OWNER'
+
+export interface SendInvitationPayload {
+  recipientEmail: string
+  roleToAssign: InvitationType
+  storeId: number
+  recipientType: 'BUSINESS_USER'
+  maxUsers: number | string
+}
+
+export interface SendInvitationResponse {
+  message: string
+  success: boolean
+}
