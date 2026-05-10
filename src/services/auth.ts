@@ -10,7 +10,7 @@ import { API_BASE_URL } from "../utils/constants";
 
 const AUTH_BASE = `${API_BASE_URL}/auth`;
 
-const SIGNUP_URL = `${AUTH_BASE}/signup`;
+const SIGNUP_URL = `${AUTH_BASE}/register`;
 const LOGIN_URL = `${AUTH_BASE}/login`;
 const VERIFY_EMAIL_URL = `${AUTH_BASE}/verify-email`;
 const RESEND_VERIFICATION_URL = `${AUTH_BASE}/resend-verification`;
